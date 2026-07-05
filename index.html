@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZPW-2000A 电气绝缘节隔离系数测试 · 虚拟实训平台</title>
+<style>
+  /* ===== 浅色工业风（白底面板 + 信号灯强调色）===== */
+  :root{
+    --bg:#eaeff2;
+    --panel:#ffffff;
+    --panel-2:#f5f8fa;
+    --line:#d4dee3;
+    --ink:#1c2930;
+    --ink-dim:#5e6f78;
+    --rail:#586a72;
+    --tie:#b6c3ca;
+    --diagram-bg:#e7f0f4;
+    --green:#1f9d57;
+    --cyan:#1493a8;
+    --amber:#dd8a00;
+    --red:#e23b3b;
+    --shadow:0 6px 20px rgba(31,58,72,.10);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    font-family:var(--sans);color:var(--ink);background:var(--bg);
+    min-height:100vh;line-height:1.55;
+    background-image:radial-gradient(1100px 500px at 85% -10%,#dbe7ec 0%,transparent 60%);
+    background-attachment:fixed;
+  }
+
+  /* 顶栏 */
+  header.topbar{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:10px 24px;background:#ffffff;border-bottom:1px solid var(--line);
+    box-shadow:0 2px 10px rgba(31,58,72,.06);
+  }
+  .badge{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#fff;background:var(--green);padding:4px 10px;border-radius:5px;font-weight:700}
+  header .title{font-size:17px;font-weight:700}
+  header .sub{font-size:11.5px;color:var(--ink-dim);font-family:var(--mono);letter-spacing:.04em}
+  .dots{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .dot{width:11px;height:11px;border-radius:50%;background:#cdd8de;box-shadow:inset 0 0 0 1px #0001; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);}
+  .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+
+  /* 宽屏核心布局控制 */
+  .wrap{max-width:1720px;margin:0 auto;padding:16px 24px}
+  
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px; transition: box-shadow 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);}
+  .card:hover{box-shadow: 0 12px 30px rgba(31,58,72,.12);}
+  .card h2{margin:0;padding:11px 16px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);border-bottom:1px solid var(--line);font-family:var(--mono);background:var(--panel-2)}
+  .card h2 .cn{font-family:var(--sans);letter-spacing:.02em;text-transform:none;color:var(--ink);font-size:15px;font-weight:700;margin-left:6px}
+  .cardbody{padding:16px}
+
+  /* 控制行 */
+  .ctrlrow{display:grid;grid-template-columns:1fr 1fr 1.8fr;gap:16px;align-items:end;margin-bottom:16px}
+  @media (max-width:1100px){.ctrlrow{grid-template-columns:1fr 1fr;}}
+  @media (max-width:760px){.ctrlrow{grid-template-columns:1fr;}}
+  .lbl{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:6px;font-family:var(--mono);letter-spacing:.04em}
+  
+  /* Select 下拉框 Apple 质感优化 */
+  select{width:100%;padding:9px 12px;border-radius:8px;background:#fff;color:var(--ink);border:1px solid var(--line);font-family:var(--sans);font-size:13px;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink-dim) 50%),linear-gradient(135deg,var(--ink-dim) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);}
+  select:focus{outline:none;border-color:var(--cyan); box-shadow: 0 0 0 3px rgba(20, 147, 168, 0.15);}
+  
+  .note{font-size:12px;line-height:1.5;color:#8a5a00;background:#fff6e6;border:1px solid #f0d49a;border-radius:8px;padding:9px 12px}
+  .note b{color:#a86a00}
+
+  /* 三列核心网格 */
+  .mgrid{display:grid;grid-template-columns:minmax(450px, 1.4fr) 350px minmax(400px, 1fr);gap:20px;align-items:start}
+  @media (max-width:1300px){.mgrid{grid-template-columns:1.2fr 350px;}} 
+  @media (max-width:900px){.mgrid{grid-template-columns:1fr;}} 
+
+  /* Col 1: 左侧图像与原理解析区 */
+  .col-vis { display: flex; flex-direction: column; gap: 12px; }
+  .diagram-wrap{background:
+      linear-gradient(transparent 23px,rgba(20,147,168,.07) 24px),
+      linear-gradient(90deg,transparent 23px,rgba(20,147,168,.07) 24px),
+      var(--diagram-bg);
+    background-size:24px 24px;border-radius:9px;border:1px solid var(--line);padding:8px}
+  svg{display:block;width:100%;height:auto}
+  
+  /* 移除表笔的过渡延迟，保证绝对跟手（修复拖拽延迟断层问题） */
+  #vprobe { /* No transition for 1:1 direct manipulation */ }
+  
+  #vgraph{background:#f4f9fb;border:1px solid var(--line);border-radius:9px;width:100%;height:auto;display:block}
+  .controls{display:flex;align-items:center;gap:14px}
+  
+  /* 轨道滑块优化 */
+  .controls input[type=range]{flex:1;accent-color:var(--red);cursor:pointer;height:6px;background:#dfe7eb;border-radius:3px; transition: all 0.2s ease;}
+  .controls input[type=range]:active { accent-color:#c82323; }
+  
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-dim)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+  .explain-block{margin-top:4px;padding-top:14px;border-top:1px dashed var(--line)}
+  .explain-head{font-size:15px;font-weight:700;margin-bottom:8px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;}
+  .explain-head small {font-size:11px;font-weight:normal;color:#8aa3ad;background:var(--panel-2);padding:2px 8px;border-radius:99px;}
+  .explain-scroll { max-height: 290px; overflow-y: auto; padding-right: 10px; scrollbar-width: thin; scrollbar-color: #b6c3ca transparent; }
+  .explain-scroll::-webkit-scrollbar { width: 6px; }
+  .explain-scroll::-webkit-scrollbar-thumb { background: #b6c3ca; border-radius: 4px; }
+  .explain-scroll::-webkit-scrollbar-track { background: transparent; }
+  .section-title { font-size:13px; color:var(--ink); font-weight:700; margin:16px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:6px; }
+  .explain-intro{font-size:13.5px;line-height:1.7;color:var(--ink);margin:0 0 12px}
+  .ex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (max-width:760px){.ex-grid{grid-template-columns:1fr}}
+  .ex-card{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel-2); transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);}
+  .ex-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(31,58,72,.08); }
+  .ex-card h4{margin:0 0 6px;font-size:13.5px;display:flex;align-items:center;gap:6px;color:var(--ink)}
+  .ex-card p{margin:0;font-size:12px;line-height:1.6;color:var(--ink-dim)}
+  .ex-card p b{color:var(--ink)}
+  .chip{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+  .ex-list { margin:0; padding-left:22px; font-size:12.5px; color:var(--ink-dim); line-height:1.7; }
+  .ex-list li { margin-bottom:8px; padding-left:4px; }
+  .ex-list b { color:var(--ink); }
+  .ex-sum{margin-top:16px;padding:12px 14px;border-radius:8px;background:#e9f6ef;border:1px solid #b6e3c9;color:#13633c;font-size:13px;line-height:1.6;font-weight:600}
+  .ex-sum .f{font-family:var(--mono)}
+
+  /* ====================================================================
+     Col 2: BX22C 移频仪交互界面
+     ==================================================================== */
+  .col-ops { display: flex; flex-direction: column; gap: 10px; }
+  
+  .bx-casing {
+    width: 100%;
+    background: linear-gradient(145deg, #375b7b 0%, #1e3a53 100%);
+    border: 2px solid #14283d;
+    border-radius: 18px 18px 24px 24px;
+    padding: 18px 16px;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.1), 0 12px 28px rgba(18,36,54,0.35);
+    position: relative;
+  }
+  
+  .bx-jacks { display: flex; gap: 24px; justify-content: center; margin-bottom: 12px; }
+  .bx-jack { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 10px var(--mono); color: #8eaec9; }
+  .bx-jack-hole { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #1a2e42; background: #0b151e; box-shadow: inset 0 3px 6px #000; position: relative; }
+  .bx-jack-hole::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; }
+  .bx-jack.ch1-red .bx-jack-hole::after { background: #d93d3d; }
+  .bx-jack.ch1-blk .bx-jack-hole::after { background: #3d4a57; }
+  .bx-jack.ch2 .bx-jack-hole::after { background: #587187; }
+  
+  .bx-screen-bezel { background: #0c1824; padding: 6px; border-radius: 6px; border: 1px solid #23405c; border-bottom-color: #4a6f91; margin-bottom: 12px; }
+  
+  .bx-screen-glass {
+    width: 100%; height: 225px;
+    background: #000;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    font-family: "Microsoft YaHei", monospace;
+    transition: background 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  
+  .bx-screen-glass.power-on { background: #e2f0e6; color: #0c2a17; box-shadow: inset 0 0 12px rgba(118,206,145,0.4); }
+  .bx-screen-glass.high-light { background: #ffffff; box-shadow: inset 0 0 16px rgba(118,206,145,0.6); }
+
+  .bx-statusbar {
+    display: none; justify-content: space-between; align-items: center;
+    background: #1a4d2e; color: #fff; padding: 2px 6px; font-size: 10px; font-weight: bold;
+    letter-spacing: 1px;
+  }
+  .power-on .bx-statusbar { display: flex; }
+
+  /* 视图 Apple 级转场动效 */
+  .bx-view { display: none; width: 100%; height: calc(100% - 18px); padding: 4px 6px; box-sizing: border-box; }
+  .bx-view.active { display: block; animation: viewSwitch 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes viewSwitch {
+    from { opacity: 0; filter: blur(2px); transform: scale(0.97) translateY(4px); }
+    to { opacity: 1; filter: blur(0); transform: scale(1) translateY(0); }
+  }
+
+  .bx-view-menu { background: #0d1e30; color: #fff; height: 100%; padding: 4px; }
+  .bx-menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 100%; }
+  
+  /* 菜单焦点果冻弹跳 */
+  .bx-menu-item {
+    font-size: 11px; padding: 6px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bx-menu-item.focus { background: #2f80c2; font-weight: bold; transform: scale(1.05); box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 0 0 1px #59aef0; z-index: 2; position: relative;}
+
+  .bx-zpw-grp { padding: 3px 0 1px; }
+  .bx-zpw-grp + .bx-zpw-grp { border-top: 1px dashed #2c5a3e88; margin-top: 1px; padding-top: 4px; }
+  .bx-line { display: flex; justify-content: space-between; align-items: center; font-size: 11px; line-height: 1.55; font-family: var(--mono); }
+  .bx-line .f { color: #13331f; font-family: var(--sans); font-size: 10px; }
+  .bx-line .v { font-weight: 700; color: #08240f; font-size: 13px; }
+  .bx-line .lo { color: #13331f; opacity: .85; font-family: var(--sans); font-size: 10px; }
+  .bx-tag { display: inline-block; padding: 0 6px; border-radius: 3px; font-weight: 700; font-size: 11px; background: #33402f; color: #8fe0a4; transition: all 0.3s ease;}
+  .bx-tag.on { background: #1f7a3f; color: #eafff0; box-shadow: 0 0 6px #37d67a88; }
+  .bx-top-volt { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: #214080; border-bottom: 1px solid #a4b5d1; margin-bottom: 3px; padding-bottom: 3px; }
+
+  .bx-four-freq-view { padding-top: 8px; }
+  .bx-four-freq-view .bx-line { margin-bottom: 8px; border-bottom: 1px solid #c9decb; padding-bottom: 4px; }
+  .bx-four-freq-view .bx-line .f { font-size: 12px; font-weight: bold;}
+  .bx-four-freq-view .bx-line .v { font-size: 15px; color: #053316; }
+
+  .bx-brand { text-align: center; color: #e7eef6; font: 700 14px var(--mono); letter-spacing: .12em; margin-bottom: 12px; text-shadow: 0 1px 2px #000; }
+  .bx-brand small { display: block; font-weight: 400; font-size: 9px; color: #9fb3c8; letter-spacing: .1em; margin-top: 2px; }
+  .bx-brand .crsc { display: inline-block; margin-left: 8px; padding: 1px 5px; border: 1px solid #6f86a0; border-radius: 3px; font-size: 8px; letter-spacing: .18em; color: #bcd0e6; vertical-align: middle; }
+  
+  /* 实体按键深度阻尼 */
+  .bx-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bx-key {
+    background: linear-gradient(180deg, #2b4763, #15273a);
+    border: 1px solid #09121c; border-top-color: #4a6a8c; border-radius: 6px;
+    color: #e0eaf5; font-size: 12px; font-weight: 600; font-family: var(--sans);
+    padding: 10px 0; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    cursor: pointer; user-select: none; 
+    transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bx-key:active { transform: scale(0.92) translateY(2px); box-shadow: 0 1px 2px rgba(0,0,0,0.4); background: #15273a; border-top-color: #2b4763; }
+  .bx-key.btn-green { color: #7fffa0; border-color: #1a5735; border-top-color: #37a868; }
+  .bx-key .icon { font-size: 14px; font-family: monospace; }
+
+  /* 核心操作按钮 iOS 反馈 */
+  .readbox{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:12px; transition: all 0.3s ease;}
+  .readbox .r-f1{color:var(--green)} .readbox .r-f2{color:var(--cyan)}
+  .readbox .val{font-size:16px;font-weight:700;margin-left:4px}
+  .isobox{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff; transition: all 0.3s ease;}
+  .isobox .row{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;font-family:var(--mono)}
+  .isobox .row b{color:var(--ink)}
+  .iso-result{font-family:var(--mono);font-size:16px;font-weight:700}
+  
+  .btns{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fdfdfd;border:1px solid var(--line);border-radius:8px;}
+  button.sys-btn{font-family:var(--sans);font-size:13px;cursor:pointer;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:center;font-weight:600;
+    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);}
+  button.sys-btn:hover:not(:disabled){border-color:var(--cyan);background:#f0fafc}
+  button.sys-btn:active:not(:disabled){transform: scale(0.96);}
+  button.sys-btn:disabled{opacity:.45;cursor:not-allowed}
+  button.sys-btn.done{border-color:var(--green);background:#eafaf0;color:#0f6e3c}
+  button.sys-btn.primary{background:linear-gradient(180deg,#27a862,#1b8a4e);border-color:#1b8a4e;color:#fff;font-weight:700}
+  button.sys-btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#2cbd6e,#1f9a57)}
+  button.sys-btn.ghost{background:transparent;color:var(--ink-dim);font-weight:normal; border-style: dashed;}
+
+  /* Col 3: 右侧表格区平滑滑入 */
+  .col-rec { display: flex; flex-direction: column; height: 100%; }
+  .table-card { flex: 1; border: 1px solid var(--line); border-radius: 9px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+  .table-card h3 { margin:0; padding:11px 14px; font-size:13px; font-family:var(--sans); color:var(--ink); background:var(--panel-2); border-bottom:1px solid var(--line); letter-spacing:.05em;}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+  th{font-size:12px;color:var(--ink-dim);font-family:var(--mono);letter-spacing:.05em;background:#fbfcfd;}
+  td.coef{font-family:var(--mono);font-size:15px;font-weight:700}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700; transition: all 0.3s ease;}
+  .tag.ok{background:#e6f7ee;color:#1f9d57;border:1px solid #9fdcb8}
+  .tag.no{background:#fdeaea;color:#e23b3b;border:1px solid #f3b4b4}
+  
+  tr.new td { animation: appleSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes appleSlideIn {
+    0% { opacity: 0; transform: translateY(-12px); background: #eafaf0; }
+    100% { opacity: 1; transform: translateY(0); background: transparent; }
+  }
+  
+  .empty{color:var(--ink-dim);font-size:13px;text-align:center;padding:30px 20px;line-height: 1.6;}
+  footer{max-width:1720px;margin:0 auto;padding:0 24px 20px;color:#8295a0;font-size:11.5px;font-family:var(--mono)}
+  .tip-text { font-size: 11px; color: var(--ink-dim); text-align: center; margin-top: 4px; font-family: var(--sans); }
+
+  /* ── ZPW2000 专属子视图 ── */
+  .bx-view-zpwmenu { background: #0d1e30; color: #fff; height: 100%; padding: 4px; }
+  .bx-zpw-sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 100%; }
+  .bx-zpw-sub-item {
+    font-size: 11px; padding: 6px 4px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    line-height: 1.45; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bx-zpw-sub-item.focus { background: #6d28d9; font-weight: bold; transform: scale(1.04); box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 0 0 1px #a78bfa; }
+
+  .bx-view-zpw-allfreq { background: #0d1e30; color: #fff; height: 100%; padding: 3px 5px; }
+  .zpw-af-topbar { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px; color: #d4fb8a; border-bottom: 1px solid #2c5a3e88; margin-bottom: 3px; padding-bottom: 2px; }
+  .zpw-af-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #1d3a2a55; }
+  .zpw-af-tag { background: #6d28d9; color: #fff; font-weight: 700; font-size: 14px; font-family: var(--mono); padding: 1px 8px; border-radius: 2px; min-width: 44px; text-align: center; }
+  .zpw-af-val { font-size: 16px; font-weight: 700; color: #fff; font-family: var(--mono); }
+
+  .bx-view-zpw-four { background: #0d1e30; color: #fff; height: 100%; padding: 4px 5px; }
+  .zpw-four-header { background: #6d28d9; color: #fff; font-weight: 700; font-size: 14px; font-family: var(--mono); text-align: center; padding: 2px 4px; border-radius: 2px; margin-bottom: 7px; letter-spacing: .05em; }
+  .zpw-four-row { display: flex; justify-content: space-between; font-size: 12px; font-family: var(--mono); padding: 3px 0; }
+  .zpw-four-label { color: #d4fb8a; }
+  .zpw-four-val { color: #fff; font-weight: 600; }
+  .zpw-four-sep { border: none; border-top: 1px dashed #3d6a5a; margin: 6px 0; }
+
+  .bx-view-zpw-coexist { background: #0d1e30; color: #fff; height: 100%; padding: 4px 5px; }
+  .zpw-co-title { font-size: 10.5px; color: #7fc8e0; font-family: var(--mono); text-align: center; margin-bottom: 5px; letter-spacing: .06em; border-bottom: 1px solid #2c5a3e88; padding-bottom: 3px; }
+  .zpw-co-row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; padding: 3px 0; border-bottom: 1px solid #1d3a2a44; }
+  .zpw-co-label { color: #d4fb8a; }
+  .zpw-co-val { color: #fff; font-weight: 600; }
+  .zpw-co-status { text-align: center; font-size: 10px; margin-top: 7px; font-family: var(--mono); font-weight: 700; padding: 3px 4px; border-radius: 2px; }
+  .zpw-co-status.ok { color: #5eeba2; background: #0d2e1e; }
+  .zpw-co-status.warn { color: #ff6060; background: #2e0d0d; animation: zpwBlink 0.8s step-end infinite; }
+  @keyframes zpwBlink { 50% { opacity: 0.4; } }
+
+  /* ── 统一深色测量视图基类 ── */
+  .bx-view-dark { background: #000; color: #fff; }
+  .bx-view-dark .bx-top-volt { color: #d4fb8a; border-bottom-color: #2a4d2a; }
+  .bx-view-dark .bx-line .f  { color: #d0e8d8; }
+  .bx-view-dark .bx-line .v  { color: #ffffff;  }
+  .bx-view-dark .bx-line .lo { color: #d4fb8a; opacity: 1; }
+  .bx-view-dark .bx-tag      { background: #1a3020; color: #6ddb8a; }
+  .bx-view-dark .bx-tag.on   { background: #1f7a3f; color: #eafff0; box-shadow: 0 0 6px #37d67a88; }
+  .bx-view-dark .bx-zpw-grp + .bx-zpw-grp { border-top-color: #2a4d2a; }
+
+  /* 💾/◁ 暂停时屏幕内容负片反转，持续至再次按下 */
+  .bx-screen-glass.inverted { filter: invert(1); transition: filter 0.08s; }
+
+  /* ── 国产移频测量界面 ── */
+  .zpw-gc-row { display: flex; align-items: center; font-family: var(--mono); font-size: 12px; padding: 5px 0; border-bottom: 1px solid #1a3a2a44; }
+  .zpw-gc-label { color: #d0e8d8; font-size: 11px; min-width: 50px; white-space: nowrap; }
+  .zpw-gc-hz { color: #fff; flex: 1; text-align: center; }
+  .zpw-gc-v  { color: #fff; min-width: 56px; text-align: right; }
+  .zpw-gc-lorow { display: flex; align-items: center; padding: 7px 0 0; font-family: var(--mono); }
+  .zpw-gc-lorow .lo-label { color: #d4fb8a; font-size: 19px; font-weight: 700; }
+  .zpw-gc-lorow .lo-val   { color: #d4fb8a; font-size: 19px; font-weight: 700; margin-left: 6px; }
+
+  /* ── 相敏信号子菜单 ── */
+  .bx-view-psmenu { background: #0d1e30; color: #fff; height: 100%; padding: 5px 4px; display: flex; flex-direction: column; gap: 3px; }
+  .bx-ps-sub-item { font-size: 12px; padding: 9px 10px; border-radius: 2px; transition: background 0.2s; color: #ccd8e0; }
+  .bx-ps-sub-item.focus { background: #6d28d9; color: #fff; font-weight: bold; }
+  /* 相敏基波幅值 */
+  .ps-amp-title { color: #d4fb8a; font-size: 13px; font-weight: 700; font-family: var(--mono); text-align: center; padding: 4px 0 6px; border-bottom: 1px solid #2a4d2a; margin-bottom: 4px; }
+  .ps-amp-row { color: #d4fb8a; font-size: 22px; font-weight: 700; font-family: var(--mono); padding: 8px 6px; }
+  /* 25/50Hz相位差 */
+  .ps-phase-header { background: #6d28d9; color: #fff; font-weight: 700; font-size: 13px; font-family: var(--mono); text-align: center; padding: 3px 4px; border-radius: 2px; margin-bottom: 6px; }
+  .ps-phase-row { display: flex; justify-content: space-between; font-size: 13px; font-family: var(--mono); padding: 5px 2px; border-bottom: 1px solid #1a3020; }
+  .ps-phase-label { color: #d0e8d8; }
+  .ps-phase-val { color: #fff; font-weight: 600; }
+  /* 相敏信号失真度 */
+  .ps-dist-row { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); padding: 10px 4px; border-bottom: 1px solid #1a3020; }
+  .ps-dist-label { color: #d0e8d8; font-size: 13px; }
+  .ps-dist-val { color: #d4fb8a; font-size: 20px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="badge">ZPW-2000A</span>
+  <div>
+    <div class="title">电气绝缘节隔离系数测试 · 虚拟实训平台</div>
+    <div class="sub">JOINTLESS TRACK CIRCUIT · WIDESCREEN WORKSPACE</div>
+  </div>
+  <div class="dots" title="调谐区状态">
+    <span class="dot on"></span><span class="dot on"></span><span class="dot" id="dotFault"></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>FIG. 电气绝缘节综合测试台 <span class="cn">· 沿线电压衰减包络 · 移频仪交互控制</span></h2>
+    <div class="cardbody">
+
+      <div class="ctrlrow">
+        <div>
+          <label class="lbl" for="vCarrier">① 载频选择（锁定本区段基准主频）</label>
+          <select id="vCarrier">
+            <option value="1698.3" selected>本区段 = 1700 Hz 频带（下行中心 1698.3 Hz）</option>
+            <option value="1701.4">本区段 = 1700 Hz 频带（上行中心 1701.4 Hz）</option>
+            <option value="2001.4">本区段 = 2000 Hz 频带（中心 2001.4 Hz）</option>
+            <option value="2301.4">本区段 = 2300 Hz 频带（中心 2301.4 Hz）</option>
+            <option value="2601.4">本区段 = 2600 Hz 频带（中心 2601.4 Hz）</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="vFault">② 故障模拟（调谐区状态）</label>
+          <select id="vFault">
+            <option value="normal" selected>正常运行</option>
+            <option value="detune">故障：调谐单元失谐</option>
+            <option value="svaopen">故障：空心线圈 SVA 断线</option>
+          </select>
+        </div>
+        <div class="note"><b>⚠ 载频选择业务逻辑：</b>无绝缘轨道同时混有相邻频率，测量前必须手动锁定本区段载频（基准主频），以确保隔离系数计算的分母与分子不发生错位。</div>
+      </div>
+
+      <div class="mgrid">
+        
+        <div class="col-vis">
+          <div class="diagram-wrap">
+            <svg id="vsvg" viewBox="0 0 800 200" role="img" aria-label="平行双轨与跨接表笔">
+              <rect x="40" y="30" width="252" height="120" fill="#d7ede2" opacity=".6"/>
+              <rect x="500" y="30" width="260" height="120" fill="#d7e6ef" opacity=".6"/>
+              <rect x="292" y="26" width="209" height="128" rx="6" fill="rgba(221,138,0,.10)" stroke="var(--amber)" stroke-dasharray="5 4"/>
+              <text x="396" y="20" fill="#b06f00" font-size="11" text-anchor="middle" font-family="monospace">调谐区 / 电气绝缘节 ≈ 29 m</text>
+              <g id="vties" stroke="var(--tie)" stroke-width="3" opacity=".7"></g>
+              <g stroke="var(--rail)" stroke-width="4" stroke-linecap="round">
+                <line x1="40" y1="60" x2="760" y2="60"/>
+                <line x1="40" y1="140" x2="760" y2="140"/>
+              </g>
+              <text x="50" y="48" fill="#177a44" font-size="11" font-family="monospace">本区段 6303G（发送）</text>
+              <text x="612" y="48" fill="#0e7186" font-size="11" font-family="monospace">邻区段 6317G（接收）</text>
+              <text x="36" y="64" fill="#5e6f78" font-size="10" text-anchor="end" font-family="monospace">上轨</text>
+              <text x="36" y="144" fill="#5e6f78" font-size="10" text-anchor="end" font-family="monospace">下轨</text>
+              <g id="vprobe" transform="translate(126,0)">
+                <line x1="0" y1="60" x2="0" y2="140" stroke="#1c2930" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="0" y1="60" x2="-18" y2="24" stroke="#111418" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="0" cy="60" r="4.4" fill="#ffcf3a" stroke="#7a5b00"/>
+                <line x1="0" y1="140" x2="-18" y2="176" stroke="#e23b3b" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="0" cy="140" r="4.4" fill="#ffcf3a" stroke="#7a5b00"/>
+                <text x="-22" y="21" fill="#1c2930" font-size="10" text-anchor="end" font-family="monospace">黑·上轨 CH1</text>
+                <text x="-22" y="185" fill="#c52a2a" font-size="10" text-anchor="end" font-family="monospace">红·下轨</text>
+              </g>
+            </svg>
+          </div>
+
+          <canvas id="vgraph" width="800" height="220"></canvas>
+          
+          <div class="controls">
+            <span class="lbl" style="margin:0">拖动表笔位置 →</span>
+            <input type="range" id="vslider" min="0" max="100" value="12" step="0.5">
+          </div>
+
+          <div class="legend">
+            <span><i class="sw" style="background:#1f9d57"></i>本区段载频包络</span>
+            <span><i class="sw" style="background:#1493a8"></i>邻区段载频包络</span>
+            <span><i class="sw" style="background:#e23b3b"></i>表笔游标</span>
+          </div>
+
+          <div class="explain-block">
+            <div class="explain-head">原理通俗解读与现场排障指南 <small>内部可上下滑动</small></div>
+            <div class="explain-scroll">
+              <p class="explain-intro">ZPW-2000A 是<b>无绝缘</b>轨道电路，相邻两段靠<b>"调谐区"</b>分家。实验目的就是用移频表去量：本区段的信号有没有留在自家、有没有漏到隔壁。</p>
+              <div class="section-title"><span class="chip" style="background:#1493a8"></span> 一、基础原理解读（看图秒懂）</div>
+              <div class="ex-grid">
+                <div class="ex-card"><h4><span class="chip" style="background:#dd8a00"></span>调谐区（智能闸门）</h4><p>对<b>本段频率</b>是一堵"高墙"（极阻抗）；对<b>邻段频率</b>是一个"地漏"（零阻抗）。</p></div>
+                <div class="ex-card"><h4><span class="chip" style="background:#1f9d57"></span>波形交叉包络线</h4><p>绿线在本段高，越过绝缘节骤降；蓝线相反。两线在调谐区内<b>此消彼长</b>，证明隔离效果。</p></div>
+                <div class="ex-card"><h4><span class="chip" style="background:#e23b3b"></span>跨接测量法</h4><p>轨道电路是回路，移频表必须测<b>两根钢轨间的电位差</b>（黑笔上轨，红笔下轨）。</p></div>
+                <div class="ex-card"><h4><span class="chip" style="background:#1f9d57"></span>隔离系数（隔音效果）</h4><p>隔离系数 = <b>发送端电压 ÷ 接收端电压</b>。系数越大隔得越干净，规定<b>≥8 合格</b>。</p></div>
+              </div>
+              <div class="section-title"><span class="chip" style="background:#dd8a00"></span> 二、典型设备故障特征</div>
+              <div class="ex-grid" style="grid-template-columns:1fr;">
+                <div class="ex-card"><h4><span class="chip" style="background:#e23b3b"></span>调谐单元失谐（单边漏水）</h4><p><b>物理本质：</b>墙裂了、地漏堵了。<br><b>数据特征：</b>本段 U发 略降，邻段窜入的 U收 异常飙升。波形交叉点上移，两组电压仍有一高一低之分（系数在 2~5 左右）。</p></div>
+                <div class="ex-card"><h4><span class="chip" style="background:#e23b3b"></span>空心线圈断线（同归于尽）</h4><p><b>物理本质：</b>调谐区崩溃，绝缘彻底失效。<br><b>数据特征：</b>本段信号流失（U发暴跌），邻段信号涌入。移频表上下读数极度接近，波形双线底部纠缠，隔离系数逼近 1.0。</p></div>
+              </div>
+              <div class="section-title"><span class="chip" style="background:#5e6f78"></span> 三、新手实操排查误区</div>
+              <ul class="ex-list">
+                <li><b>所有频率测出 0V：</b>表笔点在了同一根钢轨上，没有电位差。</li>
+                <li><b>系数极小算成零点几：</b>看串行了，把下方干扰频段的电压当成了本段发送电压。</li>
+                <li><b>数据疯狂乱跳：</b>表笔尖端没有扎透表面氧化层，需施加压力摩擦测点。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-ops">
+          <div class="bx-casing" id="bxCasing">
+            
+            <div class="bx-jacks">
+              <div class="bx-jack ch1-red"><div class="bx-jack-hole"></div>CH1</div>
+              <div class="bx-jack ch1-blk"><div class="bx-jack-hole"></div>CH1</div>
+              <div class="bx-jack ch2"><div class="bx-jack-hole"></div>CH2</div>
+              <div class="bx-jack ch2"><div class="bx-jack-hole"></div>CH2</div>
+            </div>
+            
+            <div class="bx-screen-bezel">
+              <div class="bx-screen-glass power-on" id="bxGlass">
+                <div class="bx-statusbar">
+                  <span id="bxStatusLabel" style="color:#00ff00;">Dr.Begapunk</span>
+                  <span id="bxClock">2026.06.06 13:39:01</span>
+                  <span>🔋</span>
+                </div>
+                
+                <div class="bx-view bx-view-menu" id="viewMenu">
+                  <div class="bx-menu-grid">
+                    <div class="bx-menu-item focus" id="mItem0">自适移频</div>
+                    <div class="bx-menu-item" id="mItem1">高压脉冲</div>
+                    <div class="bx-menu-item" id="mItem2">ZPW2000</div>
+                    <div class="bx-menu-item" id="mItem3">交流计数</div>
+                    <div class="bx-menu-item" id="mItem4">国产移频</div>
+                    <div class="bx-menu-item" id="mItem5">交流直流</div>
+                    <div class="bx-menu-item" id="mItem6">相敏信号</div>
+                    <div class="bx-menu-item" id="mItem7">其它项目</div>
+                  </div>
+                </div>
+
+                <div class="bx-view bx-view-dark active" id="viewMEASURE">
+                  <div class="bx-top-volt">
+                    <span>25周 0.000V</span><span>50周 0.000V</span>
+                  </div>
+                  <div id="viewZPW_Dual">
+                    <div class="bx-zpw-grp" id="grp1"></div>
+                    <div class="bx-zpw-grp" id="grp2"></div>
+                  </div>
+                  <div id="viewZPW_Four" class="bx-four-freq-view" style="display:none;">
+                    <div class="bx-line"><span class="f">载频 1700 Hz</span><span class="v" id="v1700">0.000 V</span></div>
+                    <div class="bx-line"><span class="f">载频 2000 Hz</span><span class="v" id="v2000">0.000 V</span></div>
+                    <div class="bx-line"><span class="f">载频 2300 Hz</span><span class="v" id="v2300">0.000 V</span></div>
+                    <div class="bx-line"><span class="f">载频 2600 Hz</span><span class="v" id="v2600">0.000 V</span></div>
+                  </div>
+                </div>
+
+                <!-- ZPW2000 子菜单 -->
+                <div class="bx-view bx-view-zpwmenu" id="viewZPWMenu">
+                  <div class="bx-zpw-sub-grid">
+                    <div class="bx-zpw-sub-item focus" id="zpwItem0">下行<br>1700 2300</div>
+                    <div class="bx-zpw-sub-item" id="zpwItem1">上行<br>2000 2600</div>
+                    <div class="bx-zpw-sub-item" id="zpwItem2">四载频</div>
+                    <div class="bx-zpw-sub-item" id="zpwItem3">同频混叠</div>
+                  </div>
+                </div>
+
+                <!-- ZPW2000 下行/上行测量：仅显示对应2个载频，格式同自适移频 -->
+                <div class="bx-view bx-view-dark" id="viewZPWAllFreq">
+                  <div class="bx-top-volt">
+                    <span id="zpwAF25">25周 0.000V</span>
+                    <span id="zpwAF50">50周 0.000V</span>
+                  </div>
+                  <div class="bx-zpw-grp" id="zpwGrp1"></div>
+                  <div class="bx-zpw-grp" id="zpwGrp2"></div>
+                </div>
+
+                <!-- ZPW2000 四载频：同时显示全部4个载频电压 -->
+                <div class="bx-view bx-view-zpw-allfreq" id="viewZPWFourFreq">
+                  <div class="zpw-af-topbar">
+                    <span id="zpwFourAF25">25周 0.000V</span>
+                    <span id="zpwFourAF50">50周 0.000V</span>
+                  </div>
+                  <div class="zpw-af-row">
+                    <span class="zpw-af-tag">1700</span>
+                    <span class="zpw-af-val" id="zpwV1700">0.000V</span>
+                  </div>
+                  <div class="zpw-af-row">
+                    <span class="zpw-af-tag">2300</span>
+                    <span class="zpw-af-val" id="zpwV2300">0.000V</span>
+                  </div>
+                  <div class="zpw-af-row" style="border-top:1px dashed #3d6a5a;margin-top:2px;padding-top:5px;">
+                    <span class="zpw-af-tag">2000</span>
+                    <span class="zpw-af-val" id="zpwV2000">0.000V</span>
+                  </div>
+                  <div class="zpw-af-row">
+                    <span class="zpw-af-tag">2600</span>
+                    <span class="zpw-af-val" id="zpwV2600">0.000V</span>
+                  </div>
+                </div>
+
+                <!-- ZPW2000 同频混叠：选定载频，显示幅值/载频/低频双通道 -->
+                <div class="bx-view bx-view-zpw-four" id="viewZPWCoexist">
+                  <div class="zpw-four-header" id="zpwCoHeader">2000Hz</div>
+                  <div class="zpw-four-row"><span class="zpw-four-label">幅值：</span><span class="zpw-four-val" id="zpwCoAmp1">0.000V</span></div>
+                  <div class="zpw-four-row"><span class="zpw-four-label">载频：</span><span class="zpw-four-val" id="zpwCoCar1">－－－ Hz</span></div>
+                  <div class="zpw-four-row"><span class="zpw-four-label">低频：</span><span class="zpw-four-val" id="zpwCoLo1">－－ Hz</span></div>
+                  <hr class="zpw-four-sep">
+                  <div class="zpw-four-row"><span class="zpw-four-label">幅值：</span><span class="zpw-four-val" id="zpwCoAmp2">－－－V</span></div>
+                  <div class="zpw-four-row"><span class="zpw-four-label">载频：</span><span class="zpw-four-val" id="zpwCoCar2">－－－ Hz</span></div>
+                  <div class="zpw-four-row"><span class="zpw-four-label">低频：</span><span class="zpw-four-val" id="zpwCoLo2">－－ Hz</span></div>
+                </div>
+
+                <!-- 相敏信号子菜单 -->
+                <div class="bx-view bx-view-psmenu" id="viewPSMenu">
+                  <div class="bx-ps-sub-item focus" id="psItem0">相敏信号基波幅值</div>
+                  <div class="bx-ps-sub-item" id="psItem1">25Hz电压相位差</div>
+                  <div class="bx-ps-sub-item" id="psItem2">50Hz电压相位差</div>
+                  <div class="bx-ps-sub-item" id="psItem3">相敏信号失真度</div>
+                </div>
+
+                <!-- 相敏基波幅值 -->
+                <div class="bx-view bx-view-dark" id="viewPSAmp">
+                  <div class="ps-amp-title">相敏基波幅值</div>
+                  <div class="ps-amp-row">25周：<span id="psAmp25">0.000</span>V</div>
+                  <div class="ps-amp-row">50周：<span id="psAmp50">0.001</span>V</div>
+                </div>
+
+                <!-- 25Hz电压相位差 -->
+                <div class="bx-view bx-view-dark" id="viewPSPhase25">
+                  <div class="ps-phase-header">25Hz相位差</div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">主输入：</span><span class="ps-phase-val" id="ps25Main">0.000V</span></div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">辅输入：</span><span class="ps-phase-val" id="ps25Aux">0.000V</span></div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">主输入：</span><span class="ps-phase-val" id="ps25Freq">－－ Hz</span></div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">相位差：</span><span class="ps-phase-val" id="ps25Phase">－－ °</span></div>
+                </div>
+
+                <!-- 50Hz电压相位差 -->
+                <div class="bx-view bx-view-dark" id="viewPSPhase50">
+                  <div class="ps-phase-header">50Hz相位差</div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">主输入：</span><span class="ps-phase-val" id="ps50Main">0.000V</span></div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">辅输入：</span><span class="ps-phase-val" id="ps50Aux">0.000V</span></div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">主输入：</span><span class="ps-phase-val" id="ps50Freq">－－ Hz</span></div>
+                  <div class="ps-phase-row"><span class="ps-phase-label">相位差：</span><span class="ps-phase-val" id="ps50Phase">－－ °</span></div>
+                </div>
+
+                <!-- 相敏信号失真度 -->
+                <div class="bx-view bx-view-dark" id="viewPSDist">
+                  <div class="ps-dist-row"><span class="ps-dist-label">频率：</span><span class="ps-dist-val" id="psDistFreq">－－－Hz</span></div>
+                  <div class="ps-dist-row"><span class="ps-dist-label">电压：</span><span class="ps-dist-val" id="psDistV">0.000V</span></div>
+                  <div class="ps-dist-row"><span class="ps-dist-label">失真：</span><span class="ps-dist-val" id="psDistTHD">－－%</span></div>
+                </div>
+
+                <!-- 国产移频测量界面 -->
+                <div class="bx-view bx-view-dark" id="viewGUOCHAN">
+                  <div class="bx-top-volt">
+                    <span id="gcAF25">25周 0.000V</span>
+                    <span id="gcAF50">50周 0.000V</span>
+                  </div>
+                  <div class="zpw-gc-row">
+                    <span class="zpw-gc-label">上边频：</span>
+                    <span class="zpw-gc-hz" id="gcUpHz">－ － －Hz</span>
+                    <span class="zpw-gc-v"  id="gcUpV">－ － －V</span>
+                  </div>
+                  <div class="zpw-gc-row">
+                    <span class="zpw-gc-label">下边频：</span>
+                    <span class="zpw-gc-hz" id="gcDnHz">－ － －Hz</span>
+                    <span class="zpw-gc-v"  id="gcDnV">－ － －V</span>
+                  </div>
+                  <div class="zpw-gc-row">
+                    <span class="zpw-gc-label">载&ensp;频：</span>
+                    <span class="zpw-gc-hz" id="gcCarHz">－ － －Hz</span>
+                    <span class="zpw-gc-v"  id="gcCarV">0.000V</span>
+                  </div>
+                  <div class="zpw-gc-lorow">
+                    <span class="lo-label">低频：</span>
+                    <span class="lo-val" id="gcLoHz">－ － －Hz</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            
+            <div class="bx-brand">BX22C<span class="crsc">CRSC</span><small>轨道电路移频测试表</small></div>
+            
+            <div class="bx-keypad">
+              <div class="bx-key" onclick="handleBxKey('VA')">V/A</div>
+              <div class="bx-key" onclick="handleBxKey('UP')"><span class="icon">▲</span></div>
+              <div class="bx-key" onclick="handleBxKey('BACK')">返回</div>
+              
+              <div class="bx-key" onclick="handleBxKey('LEFT')">💾/ <span class="icon">◁</span></div>
+              <div class="bx-key" onclick="handleBxKey('OK')">OK</div>
+              <div class="bx-key" onclick="handleBxKey('RIGHT')"><span class="icon">▷</span> 传</div>
+              
+              <div class="bx-key" onclick="handleBxKey('OFF')">关</div>
+              <div class="bx-key" onclick="handleBxKey('DOWN')"><span class="icon">▼</span></div>
+              <div class="bx-key btn-green" onclick="handleBxKey('ON_LIGHT')">开/☀</div>
+            </div>
+
+          </div>
+          <div class="tip-text">提示：点击仪表实体按键进行菜单选择与视图切换。</div>
+
+          <div class="readbox" style="margin-top:4px;">
+            <div class="r-f1">U<sub>主</sub> <span class="val" id="vvF1">10.20</span> V</div>
+            <div class="r-f2">U<sub>邻</sub> <span class="val" id="vvF2">0.20</span> V</div>
+          </div>
+
+          <div class="isobox">
+            <div class="row"><span>U<sub>发</sub>（本区段）</span><b id="uSend">— V</b></div>
+            <div class="row"><span>U<sub>收</sub>（邻区段）</span><b id="uRecv">— V</b></div>
+            <div class="row" style="border-top:1px dashed var(--line);margin-top:4px;padding-top:6px">
+              <span>隔离系数 = U<sub>发</sub>/U<sub>收</sub></span>
+              <span class="iso-result" id="isoVal">—</span>
+            </div>
+          </div>
+
+          <div class="btns">
+            <button class="sys-btn" id="btnSend"> ①测算本区段 U发</button>
+            <button class="sys-btn" id="btnRecv">② 测算邻区段 U收</button>
+            <button class="sys-btn primary" id="btnCalc" disabled>③ 计算系数并入表</button>
+            <button class="sys-btn ghost" id="btnClear">④实验数据复位</button>
+          </div>
+        </div>
+
+        <div class="col-rec">
+          <div class="table-card">
+            <h3>DATA. 实训测量记录单</h3>
+            <div style="flex:1; overflow-y:auto;">
+              <table>
+                <thead>
+                  <tr><th>序号</th><th>本区段</th><th>工况</th><th>U发</th><th>U收</th><th>系数</th><th>判定</th></tr>
+                </thead>
+                <tbody id="tbody">
+                  <tr><td colspan="7" class="empty">暂无记录<br><br><span style="font-size:12px;color:#8ba0ab;">← 请在左侧和中间区域完成实操流程<br>拖动表笔 > 读取U发/U收 > 计算入表</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  ZPW-2000A 电气绝缘节隔离系数测试虚拟实训平台 · 高保真宽屏版 · 仅供教学演示
+</footer>
+
+<script>
+/* ===== 核心系统状态 ===== */
+const state = { carrier:'1698.3', fault:'normal', uSend:null, uRecv:null, seq:0 };
+const $ = id => document.getElementById(id);
+
+const vc=$('vCarrier'), vf=$('vFault'), vsl=$('vslider'), vprobe=$('vprobe');
+const cv=$('vgraph'), cx=cv.getContext('2d');
+const tbody=$('tbody'), btnSend=$('btnSend'), btnRecv=$('btnRecv'), btnCalc=$('btnCalc'), dotFault=$('dotFault');
+
+const W=cv.width, H=cv.height, PADX=40, PLOTW=W-PADX*2;
+const TS=35, TE=64, MAXV=12;
+
+/* ===== Web Audio API：仪表按键蜂鸣器 ===== */
+let audioCtx = null;
+function playBeep(freq = 2500, type = 'square', duration = 0.04) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + duration);
+}
+
+/* ===== 移频表状态机 (State Machine) ===== */
+const bxState = {
+  power: true,
+  highLight: false,
+  view: 'MEASURE',
+  sysLabel: '自适',
+  subMode: 'DUAL',
+  menuFocus: 0,
+  zpwMenuFocus: 0,      // ZPW子菜单光标（0~3）
+  zpwMode: 'DOWN',      // 下行/上行模式
+  zpwCoexistFreq: 2000, // 同频混叠当前选中载频
+  psMenuFocus: 0        // 相敏信号子菜单光标（0~3）
+};
+const bxGlass = $('bxGlass');
+const viewMenu = $('viewMenu');
+const viewMEASURE = $('viewMEASURE');
+const viewZPWDual = $('viewZPW_Dual');
+const viewZPWFour = $('viewZPW_Four');
+
+const ALL_VIEWS = ['viewMenu','viewMEASURE','viewZPWMenu','viewZPWAllFreq','viewZPWFourFreq','viewZPWCoexist','viewGUOCHAN','viewPSMenu','viewPSAmp','viewPSPhase25','viewPSPhase50','viewPSDist'];
+
+function updateBxUI() {
+  if (!bxState.power) {
+    bxGlass.className = 'bx-screen-glass';
+    ALL_VIEWS.forEach(id => $(id).classList.remove('active'));
+    return;
+  }
+  bxGlass.className = 'bx-screen-glass power-on' + (bxState.highLight ? ' high-light' : '');
+  ALL_VIEWS.forEach(id => $(id).classList.remove('active'));
+
+  if (bxState.view === 'MENU') {
+    $('viewMenu').classList.add('active');
+    for(let i=0; i<8; i++) {
+      $('mItem'+i).className = 'bx-menu-item' + (i === bxState.menuFocus ? ' focus' : '');
+    }
+  } else if (bxState.view === 'MEASURE') {
+    $('viewMEASURE').classList.add('active');
+    $('bxStatusLabel').textContent = bxState.sysLabel;
+    if(bxState.subMode === 'DUAL') {
+      viewZPWDual.style.display = 'block';
+      viewZPWFour.style.display = 'none';
+    } else {
+      viewZPWDual.style.display = 'none';
+      viewZPWFour.style.display = 'block';
+    }
+  } else if (bxState.view === 'ZPW_MENU') {
+    $('viewZPWMenu').classList.add('active');
+    $('bxStatusLabel').textContent = 'ZPW';
+    for(let i=0; i<4; i++) {
+      $('zpwItem'+i).className = 'bx-zpw-sub-item' + (i === bxState.zpwMenuFocus ? ' focus' : '');
+    }
+  } else if (bxState.view === 'ZPW_ALLFREQ') {
+    $('viewZPWAllFreq').classList.add('active');
+    $('bxStatusLabel').textContent = bxState.zpwMode === 'DOWN' ? '下行' : '上行';
+  } else if (bxState.view === 'ZPW_FOURFREQ') {
+    $('viewZPWFourFreq').classList.add('active');
+    $('bxStatusLabel').textContent = '四载频';
+  } else if (bxState.view === 'ZPW_COEXIST') {
+    $('viewZPWCoexist').classList.add('active');
+    $('bxStatusLabel').textContent = '混叠';
+    $('zpwCoHeader').textContent = bxState.zpwCoexistFreq + 'Hz';
+  } else if (bxState.view === 'GUOCHAN') {
+    $('viewGUOCHAN').classList.add('active');
+    $('bxStatusLabel').textContent = '国产';
+  } else if (bxState.view === 'PS_MENU') {
+    $('viewPSMenu').classList.add('active');
+    $('bxStatusLabel').textContent = '相敏';
+    for(let i=0; i<4; i++) {
+      $('psItem'+i).className = 'bx-ps-sub-item' + (i === bxState.psMenuFocus ? ' focus' : '');
+    }
+  } else if (bxState.view === 'PS_AMP') {
+    $('viewPSAmp').classList.add('active');
+    $('bxStatusLabel').textContent = '基波';
+  } else if (bxState.view === 'PS_PHASE25') {
+    $('viewPSPhase25').classList.add('active');
+    $('bxStatusLabel').textContent = '25Hz';
+  } else if (bxState.view === 'PS_PHASE50') {
+    $('viewPSPhase50').classList.add('active');
+    $('bxStatusLabel').textContent = '50Hz';
+  } else if (bxState.view === 'PS_DIST') {
+    $('viewPSDist').classList.add('active');
+    $('bxStatusLabel').textContent = '失真';
+  }
+}
+
+setInterval(() => {
+  const d = new Date();
+  $('bxClock').textContent = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}, 1000);
+
+function handleBxKey(key) {
+  playBeep();
+  if (key === 'OFF') { bxState.power = false; updateBxUI(); return; }
+  if (key === 'ON_LIGHT') {
+    if (!bxState.power) { bxState.power = true; bxState.view = 'MENU'; } 
+    else { bxState.highLight = !bxState.highLight; }
+    updateBxUI(); return;
+  }
+
+  if (!bxState.power) return;
+
+  // 💾/◁ 全局冻结：第一次按下→冻结读数+屏幕内容负片；第二次按下→解冻恢复
+  if (key === 'LEFT' && !['MENU','ZPW_MENU','PS_MENU'].includes(bxState.view)) {
+    frozen = !frozen;
+    bxGlass.classList.toggle('inverted', frozen);
+    updateBxUI(); return;
+  }
+
+  // V/A 全局：所有测量页面均提示插入电流卡钳
+  if (key === 'VA' && !['MENU','ZPW_MENU','PS_MENU'].includes(bxState.view)) {
+    playBeep(400, 'sawtooth', 0.1);
+    alert('请在硅胶防水塞内插入专用电流卡钳后测试电流。');
+    return;
+  }
+
+  if (bxState.view === 'MENU') {
+    if (key === 'UP') bxState.menuFocus = Math.max(0, bxState.menuFocus - 2);
+    if (key === 'DOWN') bxState.menuFocus = Math.min(7, bxState.menuFocus + 2);
+    if (key === 'LEFT') bxState.menuFocus = Math.max(0, bxState.menuFocus - 1);
+    if (key === 'RIGHT') bxState.menuFocus = Math.min(7, bxState.menuFocus + 1);
+    if (key === 'OK') {
+      if (bxState.menuFocus === 0) {
+        bxState.view = 'MEASURE'; bxState.sysLabel = '自适'; bxState.subMode = 'DUAL';
+      } else if (bxState.menuFocus === 2) {
+        bxState.view = 'ZPW_MENU'; bxState.zpwMenuFocus = 0;
+      } else if (bxState.menuFocus === 4) {
+        bxState.view = 'GUOCHAN';
+      } else if (bxState.menuFocus === 6) {
+        bxState.view = 'PS_MENU'; bxState.psMenuFocus = 0;
+      } else {
+        playBeep(400, 'sawtooth', 0.1);
+        const el = $('mItem'+bxState.menuFocus);
+        el.style.backgroundColor = '#e23b3b';
+        setTimeout(()=> el.style.backgroundColor = '', 200);
+      }
+    }
+  } else if (bxState.view === 'MEASURE') {
+    if (key === 'BACK') bxState.view = 'MENU';
+    if (key === 'UP' || key === 'DOWN') {
+      bxState.subMode = bxState.subMode === 'DUAL' ? 'FOUR' : 'DUAL';
+    }
+  } else if (bxState.view === 'ZPW_MENU') {
+    if (key === 'BACK') { bxState.view = 'MENU'; }
+    if (key === 'UP') bxState.zpwMenuFocus = Math.max(0, bxState.zpwMenuFocus - 2);
+    if (key === 'DOWN') bxState.zpwMenuFocus = Math.min(3, bxState.zpwMenuFocus + 2);
+    if (key === 'LEFT') bxState.zpwMenuFocus = Math.max(0, bxState.zpwMenuFocus - 1);
+    if (key === 'RIGHT') bxState.zpwMenuFocus = Math.min(3, bxState.zpwMenuFocus + 1);
+    if (key === 'OK') {
+      if (bxState.zpwMenuFocus === 0) { bxState.view = 'ZPW_ALLFREQ'; bxState.zpwMode = 'DOWN'; }
+      else if (bxState.zpwMenuFocus === 1) { bxState.view = 'ZPW_ALLFREQ'; bxState.zpwMode = 'UP'; }
+      else if (bxState.zpwMenuFocus === 2) { bxState.view = 'ZPW_FOURFREQ'; }
+      else if (bxState.zpwMenuFocus === 3) { bxState.view = 'ZPW_COEXIST'; }
+    }
+  } else if (bxState.view === 'ZPW_ALLFREQ') {
+    if (key === 'BACK') { bxState.view = 'ZPW_MENU'; }
+  } else if (bxState.view === 'ZPW_FOURFREQ') {
+    if (key === 'BACK') { bxState.view = 'ZPW_MENU'; }
+    // 四载频同时显示全部4个，无需单独切换
+  } else if (bxState.view === 'ZPW_COEXIST') {
+    if (key === 'BACK') { bxState.view = 'ZPW_MENU'; }
+    const freqs = [1700, 2300, 2000, 2600];
+    const idx = freqs.indexOf(bxState.zpwCoexistFreq);
+    if (key === 'UP')   bxState.zpwCoexistFreq = freqs[Math.max(0, idx - 1)];
+    if (key === 'DOWN') bxState.zpwCoexistFreq = freqs[Math.min(3, idx + 1)];
+  } else if (bxState.view === 'GUOCHAN') {
+    if (key === 'BACK') { bxState.view = 'MENU'; }
+  } else if (bxState.view === 'PS_MENU') {
+    if (key === 'BACK') { bxState.view = 'MENU'; }
+    if (key === 'UP')   bxState.psMenuFocus = Math.max(0, bxState.psMenuFocus - 1);
+    if (key === 'DOWN') bxState.psMenuFocus = Math.min(3, bxState.psMenuFocus + 1);
+    if (key === 'OK') {
+      if      (bxState.psMenuFocus === 0) bxState.view = 'PS_AMP';
+      else if (bxState.psMenuFocus === 1) bxState.view = 'PS_PHASE25';
+      else if (bxState.psMenuFocus === 2) bxState.view = 'PS_PHASE50';
+      else if (bxState.psMenuFocus === 3) bxState.view = 'PS_DIST';
+    }
+  } else if (['PS_AMP','PS_PHASE25','PS_PHASE50','PS_DIST'].includes(bxState.view)) {
+    if (key === 'BACK') { bxState.view = 'PS_MENU'; }
+  }
+  // 返回任意菜单层时自动解除冻结
+  if (['MENU','ZPW_MENU','PS_MENU'].includes(bxState.view)) {
+    frozen = false;
+    bxGlass.classList.remove('inverted');
+  }
+  updateBxUI();
+}
+
+/* ===== 底层物理模型 ===== */
+function getFaultParams(){
+  switch(state.fault){
+    case 'normal':  return { peak: 10.2, leak: 0.2 };  
+    case 'detune':  return { peak: 8.5,  leak: 2.0 };  
+    case 'svaopen': return { peak: 2.2,  leak: 1.3 };  
+  }
+  return { peak: 10.2, leak: 0.2 };
+}
+function ss(a,b,v){ const x=Math.max(0,Math.min(1,(v-a)/(b-a))); return x*x*(3-2*x); }
+function volts(d){
+  const p = getFaultParams();
+  let main, adj;
+  if(d<=TS){ main=p.peak; adj=p.leak; }
+  else if(d>=TE){ main=p.leak; adj=p.peak; }
+  else{ 
+    const r=ss(TS,TE,d); 
+    main = p.peak - (p.peak - p.leak) * r; 
+    adj = p.leak + (p.peak - p.leak) * r; 
+  }
+  return {main, adj};
+}
+
+const pxX = d => PADX + d/100*PLOTW;
+const pxY = v => H-10 - (v/MAXV)*(H-28);
+
+function draw(){
+  cx.clearRect(0,0,W,H);
+  cx.font='10px monospace';
+  [0,3,6,9,12].forEach(v=>{ const y=pxY(v);
+    cx.strokeStyle='#dde6ea'; cx.lineWidth=1; cx.beginPath(); cx.moveTo(PADX,y); cx.lineTo(W-8,y); cx.stroke();
+    cx.fillStyle='#8295a0'; cx.fillText(v+'V',8,y+3); });
+  cx.fillStyle='rgba(221,138,0,.10)'; cx.fillRect(pxX(TS),0,pxX(TE)-pxX(TS),H);
+  cx.fillStyle='rgba(176,111,0,.9)'; cx.font='12px monospace'; cx.fillText('⚡ 调谐区',pxX(TS)+8,18);
+  cx.fillStyle='#7d8f99'; cx.font='11px monospace'; cx.fillText('本区段',pxX(6),H-8); cx.fillText('邻区段',pxX(82),H-8);
+  function curve(key,color){ cx.beginPath(); cx.strokeStyle=color; cx.lineWidth=3;
+    for(let d=0;d<=100;d++){ const y=pxY(volts(d)[key]); d===0?cx.moveTo(pxX(d),y):cx.lineTo(pxX(d),y); } cx.stroke(); }
+  curve('main','#1f9d57'); curve('adj','#1493a8');
+  const d=parseFloat(vsl.value), px=pxX(d);
+  cx.strokeStyle='#e23b3b'; cx.lineWidth=2; cx.setLineDash([4,4]); cx.beginPath(); cx.moveTo(px,0); cx.lineTo(px,H); cx.stroke(); cx.setLineDash([]);
+  const vv=volts(d);
+  [['main','#1f9d57'],['adj','#1493a8']].forEach(([k,c])=>{ cx.fillStyle=c; cx.beginPath(); cx.arc(px,pxY(vv[k]),4.5,0,Math.PI*2); cx.fill(); });
+}
+
+function syncProbe(){ vprobe.setAttribute('transform','translate('+pxX(parseFloat(vsl.value)).toFixed(1)+',0)'); }
+function jit(v){ return Math.max(0, v + (Math.random()*0.06-0.03)); }
+
+const BANDS={
+  '1698.3':{tag:'1700',center:1698.3,lo:'16.90'},
+  '1701.4':{tag:'1700',center:1701.4,lo:'18.00'},
+  '2001.4':{tag:'2000',center:2001.4,lo:'14.70'},
+  '2301.4':{tag:'2300',center:2301.4,lo:'13.59'},
+  '2601.4':{tag:'2600',center:2601.4,lo:'11.40'}
+};
+const ADJ_TAG={'1700':'2300','2300':'1700','2000':'2600','2600':'2000'};
+const TAG_KEY={'1700':'1698.3','2000':'2001.4','2300':'2301.4','2600':'2601.4'};
+function adjKey(key){ return TAG_KEY[ ADJ_TAG[ BANDS[key].tag ] ]; }
+function freqLines(center){ const c=+center; return [['上行',(c+10.6).toFixed(1)],['下行',(c-10.6).toFixed(1)],['载频',c.toFixed(1)]]; }
+
+let frozen=false, snap=null;
+function buildSnap(){
+  const vv=volts(parseFloat(vsl.value));
+  snap={ mUp:jit(vv.main), mDn:jit(vv.main), mC:jit(vv.main), aUp:jit(vv.adj), aDn:jit(vv.adj), aC:jit(vv.adj) };
+}
+function renderGrp(id,key,up,dn,c,on){
+  const b=BANDS[key], L=freqLines(b.center), v=[up,dn,c];
+  let html='';
+  for(let i=0;i<3;i++) html+=`<div class="bx-line"><span class="f">${L[i][0]} ${L[i][1]}Hz</span><span class="v">${v[i].toFixed(3)} V</span></div>`;
+  html+=`<div class="bx-line"><span class="lo">低频 ${b.lo}Hz</span><span class="bx-tag ${on?'on':''}">${b.tag}</span></div>`;
+  $(id).innerHTML=html;
+}
+
+/* ZPW2000 低频调制频率对照表 */
+const ZPW_LOFREQ = { 1700: 16.9, 2300: 16.9, 2000: 14.7, 2600: 14.7 };
+
+function refreshZPWAllFreq() {
+  // 下行1700/2300 或 上行2000/2600，只渲染对应的2个载频组，格式同自适移频
+  if(!frozen) buildSnap();
+  const isDown = bxState.zpwMode === 'DOWN';
+  const key1 = isDown ? '1698.3' : '2001.4';
+  const key2 = isDown ? '2301.4' : '2601.4';
+  // 同轨两载频：主载频信号强，副载频约72%
+  const r = 0.72;
+  renderGrp('zpwGrp1', key1, snap.mUp, snap.mDn, snap.mC, true);
+  // grp2 冻结时直接用 snap 推算，不再二次随机抖动
+  const v2 = frozen ? snap.mC * r : jit(snap.mC * r);
+  renderGrp('zpwGrp2', key2, v2, v2, v2, false);
+  if (!frozen) {
+    $('zpwAF25').textContent = '25周 ' + (Math.random()*0.003).toFixed(3) + 'V';
+    $('zpwAF50').textContent = '50周 ' + (Math.random()*0.035+0.010).toFixed(3) + 'V';
+  }
+}
+
+function refreshZPWFourFreq() {
+  if(!frozen) buildSnap();
+  $('zpwV1700').textContent = jit(snap.mC).toFixed(3) + 'V';
+  $('zpwV2300').textContent = jit(snap.mC * 0.72).toFixed(3) + 'V';
+  $('zpwV2000').textContent = jit(snap.aC).toFixed(3) + 'V';
+  $('zpwV2600').textContent = jit(snap.aC * 0.72).toFixed(3) + 'V';
+  if(!frozen) {
+    $('zpwFourAF25').textContent = '25周 ' + (Math.random()*0.003).toFixed(3) + 'V';
+    $('zpwFourAF50').textContent = '50周 ' + (Math.random()*0.035+0.010).toFixed(3) + 'V';
+  }
+}
+
+function refreshGUOCHAN() {
+  if(!frozen) buildSnap();
+  const b = BANDS[state.carrier];
+  const center = parseFloat(b.center);
+  const lo = parseFloat(b.lo);
+  const hasSignal = snap.mC > 0.05;
+  const sv = v => frozen ? v : jit(v);
+
+  if (!frozen) {
+    $('gcAF25').textContent = '25周 ' + (Math.random()*0.003).toFixed(3) + 'V';
+    $('gcAF50').textContent = '50周 ' + (Math.random()*0.035+0.001).toFixed(3) + 'V';
+  }
+
+  if (hasSignal) {
+    $('gcUpHz').textContent  = (center + lo).toFixed(1) + 'Hz';
+    $('gcUpV').textContent   = sv(snap.mC * 0.87).toFixed(3) + 'V';
+    $('gcDnHz').textContent  = (center - lo).toFixed(1) + 'Hz';
+    $('gcDnV').textContent   = sv(snap.mC * 0.87).toFixed(3) + 'V';
+    $('gcCarHz').textContent = center.toFixed(1) + 'Hz';
+    $('gcCarV').textContent  = sv(snap.mC).toFixed(3) + 'V';
+    $('gcLoHz').textContent  = lo.toFixed(1) + 'Hz';
+  } else {
+    $('gcUpHz').textContent  = '－ － －Hz'; $('gcUpV').textContent  = '－ － －V';
+    $('gcDnHz').textContent  = '－ － －Hz'; $('gcDnV').textContent  = '－ － －V';
+    $('gcCarHz').textContent = '－ － －Hz';
+    $('gcCarV').textContent  = sv(snap.mC).toFixed(3) + 'V';
+    $('gcLoHz').textContent  = '－ － －Hz';
+  }
+}
+
+function refreshPSAmp() {
+  if(!frozen) buildSnap();
+  if(frozen) return;
+  $('psAmp25').textContent = jit(snap.mC * 0.025).toFixed(3);
+  $('psAmp50').textContent = (Math.random()*0.008+0.001).toFixed(3);
+}
+
+function refreshPSPhase(hz) {
+  if(!frozen) buildSnap();
+  const sv = v => frozen ? v : jit(v);
+  const prefix = hz === 25 ? 'ps25' : 'ps50';
+  const mainV = sv(snap.mC);
+  const auxV  = sv(snap.aC);
+  $(prefix + 'Main').textContent = mainV.toFixed(3) + 'V';
+  $(prefix + 'Aux').textContent  = auxV.toFixed(3)  + 'V';
+  if(frozen) return;
+  if(snap.mC > 0.02) {
+    $(prefix + 'Freq').textContent = (hz + (Math.random()*0.1-0.05)).toFixed(2) + ' Hz';
+  } else {
+    $(prefix + 'Freq').textContent = '－－ Hz';
+  }
+  if(snap.mC > 0.02 && snap.aC > 0.02) {
+    $(prefix + 'Phase').textContent = (22.5 + (Math.random()*4-2)).toFixed(1) + ' °';
+  } else {
+    $(prefix + 'Phase').textContent = '－－ °';
+  }
+}
+
+function refreshPSDist() {
+  if(!frozen) buildSnap();
+  const sv = v => frozen ? v : jit(v);
+  $('psDistV').textContent = sv(snap.mC).toFixed(3) + 'V';
+  if(frozen) return;
+  if(snap.mC > 0.05) {
+    $('psDistFreq').textContent = (25 + (Math.random()*0.2-0.1)).toFixed(2) + ' Hz';
+    $('psDistTHD').textContent  = (2.5 + Math.random()*3).toFixed(1) + '%';
+  } else {
+    $('psDistFreq').textContent = '－－－Hz';
+    $('psDistTHD').textContent  = '－－%';
+  }
+}
+
+function refreshZPWCoexist() {
+  if(!frozen) buildSnap();
+  const freq = bxState.zpwCoexistFreq;
+  const voltMap = { 1700: snap.mC, 2300: snap.mC*0.72, 2000: snap.aC, 2600: snap.aC*0.72 };
+  const amp = frozen ? voltMap[freq] : jit(voltMap[freq]);
+  const hasSignal = amp > 0.05;
+  $('zpwCoHeader').textContent = freq + 'Hz';
+  $('zpwCoAmp1').textContent = amp.toFixed(3) + 'V';
+  if (hasSignal) {
+    const carHz = frozen ? freq : (freq + (Math.random()*0.4-0.2));
+    $('zpwCoCar1').textContent = carHz.toFixed(1) + ' Hz';
+    $('zpwCoLo1').textContent = ZPW_LOFREQ[freq].toFixed(1) + ' Hz';
+  } else {
+    $('zpwCoCar1').textContent = '－－－ Hz';
+    $('zpwCoLo1').textContent = '－－ Hz';
+  }
+  $('zpwCoAmp2').textContent = '－－－V';
+  $('zpwCoCar2').textContent = '－－－ Hz';
+  $('zpwCoLo2').textContent = '－－ Hz';
+}
+
+function refreshLCD(){
+  if(!frozen) buildSnap();
+
+  $('vvF1').textContent = snap.mC.toFixed(3);
+  $('vvF2').textContent = snap.aC.toFixed(3);
+
+  if (!bxState.power) return;
+
+  if (bxState.view === 'MEASURE') {
+    const ak = adjKey(state.carrier);
+    if(bxState.subMode === 'DUAL') {
+      renderGrp('grp1', state.carrier, snap.mUp, snap.mDn, snap.mC, true);
+      renderGrp('grp2', ak, snap.aUp, snap.aDn, snap.aC, false);
+    } else {
+      const tagMain = BANDS[state.carrier].tag;
+      const tagAdj = ADJ_TAG[tagMain];
+      const tags = ['1700', '2000', '2300', '2600'];
+      tags.forEach(t => {
+        let v = (Math.random()*0.005).toFixed(3);
+        if(t === tagMain) v = snap.mC.toFixed(3);
+        if(t === tagAdj) v = snap.aC.toFixed(3);
+        $('v'+t).textContent = v + ' V';
+      });
+    }
+  } else if (bxState.view === 'ZPW_ALLFREQ') {
+    refreshZPWAllFreq();
+  } else if (bxState.view === 'ZPW_FOURFREQ') {
+    refreshZPWFourFreq();
+  } else if (bxState.view === 'ZPW_COEXIST') {
+    refreshZPWCoexist();
+  } else if (bxState.view === 'GUOCHAN') {
+    refreshGUOCHAN();
+  } else if (bxState.view === 'PS_AMP') {
+    refreshPSAmp();
+  } else if (bxState.view === 'PS_PHASE25') {
+    refreshPSPhase(25);
+  } else if (bxState.view === 'PS_PHASE50') {
+    refreshPSPhase(50);
+  } else if (bxState.view === 'PS_DIST') {
+    refreshPSDist();
+  }
+}
+
+/* ===== 实验业务逻辑 ===== */
+function readSend(){
+  const d=parseFloat(vsl.value);
+  if(d>TS){ alert('请先把表笔拖到【本区段】（调谐区左侧）再读取发送端电压 U发'); return; }
+  state.uSend = +snap.mC.toFixed(3);
+  $('uSend').textContent = state.uSend.toFixed(3)+' V';
+  btnSend.classList.add('done'); frozen=true;
+  btnCalc.disabled = !(state.uSend!=null && state.uRecv!=null);
+}
+function readRecv(){
+  const d=parseFloat(vsl.value);
+  if(d<TE){ alert('请先把表笔拖到【相邻区段】（调谐区右侧）再读取接收端电压 U收'); return; }
+  state.uRecv = +snap.mC.toFixed(3);
+  $('uRecv').textContent = state.uRecv.toFixed(3)+' V';
+  btnRecv.classList.add('done'); frozen=true;
+  btnCalc.disabled = !(state.uSend!=null && state.uRecv!=null);
+}
+function calcAndRecord(){
+  if(state.uSend==null || state.uRecv==null) return;
+  const coef = state.uSend/state.uRecv, pass = coef>=8;
+  $('isoVal').textContent = coef.toFixed(1) + (pass?'  合格':'  不合格');
+  $('isoVal').style.color = pass?'#1f9d57':'#e23b3b';
+  state.seq += 1;
+  const ph=tbody.querySelector('.empty'); if(ph) tbody.innerHTML='';
+  const carrierText = BANDS[state.carrier].tag+' Hz';
+  const faultText = { normal:'正常', detune:'失谐', svaopen:'断线' }[state.fault];
+  const tr=document.createElement('tr'); tr.className='new';
+  tr.innerHTML =
+    `<td>${state.seq}</td>
+     <td>${carrierText}</td>
+     <td>${faultText}</td>
+     <td>${state.uSend.toFixed(3)}</td>
+     <td>${state.uRecv.toFixed(3)}</td>
+     <td class="coef" style="color:${pass?'#1f9d57':'#e23b3b'}">${coef.toFixed(1)}</td>
+     <td><span class="tag ${pass?'ok':'no'}">${pass?'合格':'不合格'}</span></td>`;
+  tbody.appendChild(tr);
+  state.uSend=null; state.uRecv=null; btnCalc.disabled=true; frozen=false;
+  btnSend.classList.remove('done'); btnRecv.classList.remove('done');
+  $('uSend').textContent='— V'; $('uRecv').textContent='— V';
+}
+function resetAll(){
+  state.uSend=null; state.uRecv=null; state.seq=0; btnCalc.disabled=true; frozen=false;
+  btnSend.classList.remove('done'); btnRecv.classList.remove('done');
+  $('uSend').textContent='— V'; $('uRecv').textContent='— V';
+  $('isoVal').textContent='—'; $('isoVal').style.color='';
+  tbody.innerHTML='<tr><td colspan="7" class="empty">暂无记录<br><br><span style="font-size:12px;color:#8ba0ab;">← 请在左侧和中间区域完成实操流程<br>拖动表笔 > 读取U发/U收 > 计算入表</span></td></tr>';
+}
+
+function clearCaptures(){
+  state.uSend=null; state.uRecv=null; btnCalc.disabled=true; frozen=false;
+  btnSend.classList.remove('done'); btnRecv.classList.remove('done');
+  $('uSend').textContent='— V'; $('uRecv').textContent='— V';
+  $('isoVal').textContent='—'; $('isoVal').style.color='';
+}
+
+vsl.addEventListener('input', ()=>{ frozen=false; syncProbe(); draw(); refreshLCD(); });
+vc.addEventListener('change', e=>{ state.carrier=e.target.value; clearCaptures(); draw(); refreshLCD(); });
+vf.addEventListener('change', e=>{
+  state.fault=e.target.value;
+  const faulty = state.fault!=='normal';
+  dotFault.classList.toggle('on', !faulty);
+  dotFault.style.background = faulty?'var(--red)':''; dotFault.style.boxShadow = faulty?'0 0 8px var(--red)':'';
+  clearCaptures();
+  draw(); refreshLCD();
+});
+btnSend.addEventListener('click', readSend);
+btnRecv.addEventListener('click', readRecv);
+btnCalc.addEventListener('click', calcAndRecord);
+$('btnClear').addEventListener('click', resetAll);
+
+/* 初始化加载 */
+const ties=$('vties');
+for(let x=60;x<=740;x+=40){ const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',x); l.setAttribute('y1',56); l.setAttribute('x2',x); l.setAttribute('y2',144); ties.appendChild(l); }
+syncProbe(); draw(); updateBxUI(); refreshLCD(); resetAll();
+setInterval(refreshLCD, 250);
+</script>
+</body>
+</html>
